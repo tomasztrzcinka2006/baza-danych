@@ -56,3 +56,29 @@ if do_zamowienia.empty:
 else:
     st.warning("Poniższe towary wymagają uzupełnienia:")
     st.dataframe(do_zamowienia, use_container_width=True, hide_index=True)
+st.divider()
+st.subheader("Analiza i podsumowanie magazynu")
+
+df_podsumowanie = st.session_state["towary"]
+
+# 1. Karty z kluczowymi wskaźnikami (KPI)
+k1, k2, k3 = st.columns(3)
+k1.metric("Liczba pozycji (SKU)", len(df_podsumowanie))
+k2.metric("Łącznie sztuk", int(df_podsumowanie["liczba"].sum()))
+k3.metric("Średnio na pozycję", round(float(df_podsumowanie["liczba"].mean()), 1))
+
+# 2. Wykres słupkowy stanów magazynowych
+st.bar_chart(df_podsumowanie.set_index("nazwa")["liczba"])
+
+# 3. Wyszukiwarka towarów
+szukaj = st.text_input("Szukaj towaru po nazwie", placeholder="np. filtr, olej...")
+if szukaj.strip():
+    wynik = df_podsumowanie[
+        df_podsumowanie["nazwa"].str.contains(szukaj.strip(), case=False, na=False)
+    ]
+    st.dataframe(
+        wynik,
+        use_container_width=True,
+        hide_index=True,
+        column_config={"nazwa": "Nazwa towaru", "liczba": "Stan (szt.)"},
+    )
